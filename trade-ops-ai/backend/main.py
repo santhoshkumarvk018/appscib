@@ -3,24 +3,29 @@ import logging
 from typing import Optional, List, Dict
 from datetime import datetime
 
+# We use FastAPI because it's super fast and easy to use for building APIs in Python.
 from fastapi import FastAPI, HTTPException, Depends, Security, Request
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.responses import PlainTextResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+
+# Throttling to make sure no one floods our API with too many requests!
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
+
+# These are the brains of the operation: Google's Gemini for AI and DuckDuckGo for searching the web.
 import google.generativeai as genai
 from duckduckgo_search import DDGS
 
 # --- Configuration & Setup ---
 
-# Configure Logging
+# Setting up logging so we can see what's happening in the console.
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-# Initialize FastAPI
+# Initialize FastAPI - this is our main app application!
 app = FastAPI(
     title="Trade Opportunities API",
     description="AI-powered market analysis for specific sectors in India.",
@@ -62,14 +67,17 @@ class ErrorResponse(BaseModel):
 # --- Services ---
 
 class MarketDataService:
-    """Service to handle data collection from the web."""
+    """
+    This service is like our researcher. It goes out to the web and finds the latest news.
+    """
     
     @staticmethod
     def get_market_data(sector: str) -> str:
         """
         Searches for recent news and market data for the given sector in India.
-        Uses DuckDuckGo Search API.
+        We use DuckDuckGo because it's free and easy to access!
         """
+        # We build a query string that asks for exactly what we need.
         query = f"latest market trends trade opportunities {sector} sector India {datetime.now().year}"
         logger.info(f"Searching for: {query}")
         
@@ -92,12 +100,15 @@ class MarketDataService:
             return "Real-time data collection failed. Analysis proceeding with general AI knowledge."
 
 class LLMService:
-    """Service to handle interaction with Google Gemini."""
+    """
+    This service talks to Google Gemini. It's the 'brain' that reads the research and writes the report.
+    """
 
     def __init__(self):
+        # We need the API key to talk to Google. Make sure it's in your .env file!
         api_key = os.getenv("GEMINI_API_KEY")
         if not api_key:
-            logger.warning("GEMINI_API_KEY not set. AI features will fail.")
+            logger.warning("Oops! GEMINI_API_KEY is missing. The AI parts won't work.")
         else:
             genai.configure(api_key=api_key)
             self.model = genai.GenerativeModel('gemini-pro')

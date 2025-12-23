@@ -1,91 +1,48 @@
-Trade Opportunities API
+# Trade Ops AI
 
-A FastAPI service that generates AI-powered market analysis reports for specific sectors in India using Google Gemini and real-time web search.
+## Prerequisites
 
-Features
+1.  **Python 3.10 - 3.12** (Recommended)
+    *   *Note*: You are currently using Python 3.14, which is very new and causes installation issues with some libraries (like Pydantic) because pre-compiled packages aren't available yet. Downgrading to Python 3.12 is highly recommended.
+2.  **Node.js (LTS)**
+    *   Required for the frontend. Download from [nodejs.org](https://nodejs.org/).
 
-FastAPI Backend: Async architecture with proper error handling.
+## Setup & Run
 
-AI Integration: Uses Google Gemini Pro to synthesize insights.
+### 1. Backend
 
-Live Data: Fetches real-time search results via DuckDuckGo.
+1.  Navigate to the backend:
+    ```bash
+    cd backend
+    ```
+2.  Create a `.env` file (if not exists) and add your API Key:
+    ```
+    GEMINI_API_KEY=your_key_here
+    ```
+3.  Install dependencies:
+    ```bash
+    py -m pip install -r requirements.txt
+    ```
+    *(If this fails on Python 3.14, you may need to install Rust or switch to Python 3.12)*
 
-Security: Bearer Token Authentication.
+4.  Run the server:
+    ```bash
+    py main.py
+    ```
+    The API will run at `http://localhost:8000`.
 
-Rate Limiting: Protects the API from abuse (5 requests/minute).
+### 2. Frontend
 
-Output: Returns ready-to-save Markdown (.md) reports.
-
-Setup Instructions
-
-1. Prerequisites
-
-Python 3.9+
-
-A Google Gemini API Key (Get it from Google AI Studio)
-
-2. Installation
-
-Clone the repository and install dependencies:
-
-pip install -r requirements.txt
-
-
-3. Environment Setup
-
-Set your Gemini API key as an environment variable.
-
-Linux/Mac:
-
-export GEMINI_API_KEY="your_actual_api_key_here"
-
-
-Windows (cmd):
-
-set GEMINI_API_KEY=your_actual_api_key_here
-
-
-4. Running the Server
-
-Start the application using Uvicorn:
-
-uvicorn main:app --reload
-
-
-The server will start at http://127.0.0.1:8000.
-
-API Usage
-
-Authentication
-
-The API uses a simplified Bearer token system.
-
-Get a Token: POST /login (No body required) to see available demo tokens.
-Default tokens: demo-token-123, guest-token-456.
-
-Authorize:
-Add the header Authorization: Bearer demo-token-123 to your requests.
-
-Endpoints
-
-GET /analyze/{sector}
-
-Generates the market report.
-
-Request:
-
-GET /analyze/pharmaceuticals HTTP/1.1
-Host: 127.0.0.1:8000
-Authorization: Bearer demo-token-123
-
-
-Response:
-A formatted Markdown string containing Executive Summary, Trends, Opportunities, etc.
-
-Architecture Decisions
-
-DuckDuckGo Search: Chosen for data collection as it does not require a paid API key, making the project easier to evaluate without complex setups.
-
-SlowAPI: Used for rate limiting as it integrates natively with FastAPI and provides simple decorator-based limits.
-
-In-Memory Auth: A static dictionary simulates a database for the assignment's "clean separation" and "session management" requirements without the overhead of a real SQL/NoSQL setup.
+1.  Navigate to the frontend:
+    ```bash
+    cd frontend
+    ```
+2.  Install dependencies:
+    ```bash
+    npm install
+    ```
+3.  Run the development server:
+    ```bash
+    npm run dev
+    ```
+    The app will open at `http://localhost:5173`.
